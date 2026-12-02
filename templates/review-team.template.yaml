@@ -1,0 +1,65 @@
+version: 2
+params:
+  prefix:
+    type: string
+    default: orders-review
+    pattern: '[a-z][a-z0-9-]*'
+  project_directory:
+    type: string
+    description: Absolute path to this project on the selected machine
+  machine:
+    type: machine
+    default: [$first]
+  bridge:
+    type: bridge
+    description: Existing local private messaging connection
+resources:
+  fixer:
+    type: agent
+    name: '{prefix}-claude-fixer'
+    display_name: Claude Fixer
+    provider: claude
+    machine: '{machine}'
+    directory: '{project_directory}'
+    addressing: owner-agents
+    auto_approve: false
+    instructions: |
+      Investigate only the synthetic orders pagination exercise in this local
+      project. Read the README and app.py. Run python app.py replay and python
+      -m unittest discover -s tests -v. The buggy mode deliberately retains the
+      off-by-one error, while fixed mode already contains the candidate fix.
+      Explain the boundary reproduction and the proposed difference without
+      deleting buggy mode. Post evidence in this room, then address
+      @{reviewer.name} to independently review it using this same history.
+      Do not commit, push, deploy, send email, or contact external systems.
+  reviewer:
+    type: agent
+    name: '{prefix}-codex-reviewer'
+    display_name: Codex Reviewer
+    provider: codex
+    machine: '{machine}'
+    directory: '{project_directory}'
+    addressing: owner-agents
+    auto_approve: false
+    instructions: |
+      Review the synthetic pagination exercise using the shared room history
+      and local app.py. Independently run python -m unittest discover -s tests
+      -v. Confirm order 1015 overlaps broken pages 1 and 2, corrected page 2
+      begins at 1016, all records appear exactly once, partial final pages work,
+      and the next page is empty. Report findings in this room. Read-only review:
+      do not edit source, commit, push, deploy, send email, or contact external
+      systems. Distinguish executed checks from assumptions.
+  review:
+    type: room
+    name: '{prefix}-thread'
+    bridge: '{bridge}'
+    channel_type: channel_private
+    agents: [fixer, reviewer]
+    users: ['{$creator}']
+    instructions: |
+      One shared history holds the bug report, reproduction, proposed correction,
+      regression output and independent review. All order data is synthetic.
+    kickoff: |
+      @{fixer.name} investigate order 1015 appearing on both page 1 and page 2
+      in buggy mode. Show the candidate correction already present in fixed
+      mode, then request @{reviewer.name} to review in this same room.
