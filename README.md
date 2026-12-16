@@ -31,19 +31,9 @@ The [Switch project](https://github.com/sandbox-quantum/switch) brings installed
 
 This project does not install or provision Switch. The template is supplied for an optional live integration; no live providers, room creation, Console import, external chat delivery or model-backed review were tested. Current upstream releases may change their template contract. The exact original orders application and video source are unavailable; this is an independently written functional recreation, not a copy of that application or proof that agents autonomously edited a branch.
 
-```mermaid
-flowchart LR
-    O[Synthetic orders] --> B[Broken offset]
-    O --> F[Corrected offset]
-    B --> C[Boundary and traversal checks]
-    F --> C
-    C --> T[One shared replay thread]
-    T --> X[Scripted fixer evidence]
-    X --> Y[Scripted independent review]
-    S[Optional Switch template] -.-> L[Real Claude and Codex room]
-```
+![Shared-thread code review · Architecture and data flow](docs/architecture.svg)
 
-## CODE MAP
+## Code map
 
 | File | Responsibility and connection |
 | --- | --- |
